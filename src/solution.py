@@ -1,18 +1,19 @@
+import re
 import sys
 from typing import List, Tuple
 
 
 def tokenize(text: str) -> List[str]:
-    # TODO: lowercase, then return every maximal run of [a-z0-9]
-    raise NotImplementedError
+    return re.findall(r"[a-z0-9]+", text.lower())
 
 
 def chunk_documents(docs: List[Tuple[str, str]], chunk_size: int) -> List[Tuple[str, str]]:
-    # TODO: split each doc's text on whitespace; cut consecutive, non-overlapping
-    # windows of chunk_size words (last window may be shorter).
-    # Return (doc_id, chunk_text) in global order: docs in input order, windows in order.
-    # The position in the returned list is the "chunk index".
-    raise NotImplementedError
+    chunks = []
+    for doc_id, text in docs:
+        words = text.split()
+        for start in range(0, len(words), chunk_size):
+            chunks.append((doc_id, " ".join(words[start:start + chunk_size])))
+    return chunks
 
 
 def bm25_scores(query_tokens: List[str], chunk_tokens: List[List[str]]) -> List[float]:
