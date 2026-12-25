@@ -14,6 +14,7 @@ def tokenize(text: str) -> List[str]:
 
 
 def chunk_documents(docs: List[Tuple[str, str]], chunk_size: int) -> List[Tuple[str, str]]:
+    # pieces of chunk_size words in input order, each with its document id
     chunks = []
     for doc_id, text in docs:
         words = text.split()
@@ -23,6 +24,7 @@ def chunk_documents(docs: List[Tuple[str, str]], chunk_size: int) -> List[Tuple[
 
 
 def bm25_scores(query_tokens: List[str], chunk_tokens: List[List[str]]) -> List[float]:
+    # keyword score per chunk: rare query words count more, long chunks count less
     if not chunk_tokens:
         return []
     total = len(chunk_tokens)
@@ -65,6 +67,7 @@ def order_by_score(indexes, scores) -> List[int]:
 
 
 def rrf_merge(rank_lists: List[List[int]], k: int = 60) -> List[int]:
+    # each ranking gives a chunk 1 / (k + its place), and the sums decide the order
     fused = {}
     for ranking in rank_lists:
         for rank, index in enumerate(ranking, start=1):
@@ -73,22 +76,25 @@ def rrf_merge(rank_lists: List[List[int]], k: int = 60) -> List[int]:
 
 
 def retrieve(query: str, chunks, chunk_tokens, top_k: int) -> List[str]:
+    # up to top_k document ids, best first
     query_tokens = tokenize(query)
+    bm25 = bm25_scores(query_tokens, chunk_tokens)
+    cosine = cosine_scores(query_tokens, chunk_tokens)
     all_chunks = range(len(chunks))
-    by_bm25 = order_by_score(all_chunks, bm25_scores(query_tokens, chunk_tokens))
-    by_cosine = order_by_score(all_chunks, cosine_scores(query_tokens, chunk_tokens))
+    fused = rrf_merge([order_by_score(all_chunks, bm25), order_by_score(all_chunks, cosine)])
     doc_ids = []
-    for index in rrf_merge([by_bm25, by_cosine]):
+    for index in fused:
         if len(doc_ids) >= top_k:
             break
         doc_id = chunks[index][0]
-        has_query_word = any(t in chunk_tokens[index] for t in query_tokens)
-        if has_query_word and doc_id not in doc_ids:
+        # a BM25 score of 0 means the chunk has none of the query words
+        if bm25[index] > 0 and doc_id not in doc_ids:
             doc_ids.append(doc_id)
     return doc_ids
 
 
 def recall_at_k(ranked_doc_ids: List[str], relevant: List[str], k: int) -> float:
+    # share of the relevant ids found in the first k results
     top = ranked_doc_ids[:k]
     return sum(1 for doc_id in relevant if doc_id in top) / len(relevant)
 
