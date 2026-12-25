@@ -1,0 +1,9 @@
+3
+d1|the cache stores hot keys and the cache evicts cold keys
+d2|a queue buffers writes before the index merge
+d3|cache warmup reads the index
+4
+3
+cache|3
+index merge|1
+cache index|5

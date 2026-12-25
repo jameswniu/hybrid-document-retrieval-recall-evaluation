@@ -1,0 +1,10 @@
+3
+d1|Reset your password from the login page. Use the reset link.
+d2|Billing invoices are sent monthly by email.
+d3|Login fails? Check the password and the email address.
+5
+4
+password reset|2
+email|1|d2,d3
+refund policy|3
+login|0

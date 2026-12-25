@@ -94,13 +94,30 @@ def recall_at_k(ranked_doc_ids: List[str], relevant: List[str], k: int) -> float
 
 
 def main() -> None:
-    # TODO: parse stdin: N, N lines "id|text", chunk size, Q,
-    # Q lines "query|k" or "query|k|rel1,rel2".
-    # Chunk size <= 0 -> print "ERROR: invalid chunk size" and stop.
-    # Per query, one line: "ERROR: k must be positive" if k <= 0;
-    # recall@k with 4 decimals if relevant ids are given;
-    # otherwise the ranked doc ids joined by "," or NONE if there are none.
-    raise NotImplementedError
+    lines = iter(sys.stdin.read().split("\n"))
+    docs = []
+    for _ in range(int(next(lines))):
+        doc_id, text = next(lines).split("|", 1)
+        docs.append((doc_id.strip(), text.strip()))
+    chunk_size = int(next(lines))
+    if chunk_size <= 0:
+        print("ERROR: invalid chunk size")
+        return
+    chunks = chunk_documents(docs, chunk_size)
+    chunk_tokens = [tokenize(text) for _, text in chunks]
+    for _ in range(int(next(lines))):
+        fields = next(lines).split("|")
+        query, k = fields[0], int(fields[1])
+        if k <= 0:
+            print("ERROR: k must be positive")
+            continue
+        third = fields[2] if len(fields) > 2 else ""
+        relevant = [r.strip() for r in third.split(",") if r.strip()]
+        ranked = retrieve(query, chunks, chunk_tokens, k)
+        if relevant:
+            print(f"{recall_at_k(ranked, relevant, k):.4f}")
+        else:
+            print(",".join(ranked) or "NONE")
 
 
 if __name__ == "__main__":

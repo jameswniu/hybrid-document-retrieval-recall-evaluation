@@ -1,0 +1,9 @@
+2
+d1|alpha beta gamma delta
+d2|beta gamma epsilon
+2
+4
+zeta|3
+zeta|3|d1
+beta|-1|d1
+beta|2|d1,d2

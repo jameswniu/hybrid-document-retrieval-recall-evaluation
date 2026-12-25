@@ -1,4 +1,7 @@
 import math
+import subprocess
+import sys
+from pathlib import Path
 
 import pytest
 
@@ -88,3 +91,17 @@ def test_recall_counts_relevant_ids_in_the_first_k():
     assert recall_at_k(["d1", "d2"], ["d2", "d3"], 2) == 0.5
     assert recall_at_k(["d1", "d2"], ["d2"], 1) == 0.0
     assert recall_at_k([], ["d1"], 3) == 0.0
+
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+@pytest.mark.parametrize(
+    "case", sorted((ROOT / "tests" / "cases").glob("*.in")), ids=lambda path: path.stem
+)
+def test_program_output_matches_case(case):
+    result = subprocess.run(
+        [sys.executable, "src/solution.py"],
+        cwd=ROOT, input=case.read_bytes(), capture_output=True, check=True,
+    )
+    assert result.stdout == case.with_suffix(".out").read_bytes()
