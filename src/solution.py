@@ -1,6 +1,11 @@
+import math
 import re
 import sys
+from collections import Counter
 from typing import List, Tuple
+
+K1 = 1.5
+B = 0.75
 
 
 def tokenize(text: str) -> List[str]:
@@ -17,10 +22,24 @@ def chunk_documents(docs: List[Tuple[str, str]], chunk_size: int) -> List[Tuple[
 
 
 def bm25_scores(query_tokens: List[str], chunk_tokens: List[List[str]]) -> List[float]:
-    # TODO: BM25 with k1=1.5, b=0.75, one score per chunk.
-    # idf(t) = ln(1 + (C - df + 0.5) / (df + 0.5)); C = number of chunks,
-    # df = chunks containing t; dl and avgdl are counted in tokens over all chunks.
-    raise NotImplementedError
+    if not chunk_tokens:
+        return []
+    total = len(chunk_tokens)
+    avgdl = sum(len(toks) for toks in chunk_tokens) / total
+    # set() makes a chunk count once per word, however often the word repeats in it
+    df = Counter(t for toks in chunk_tokens for t in set(toks))
+    scores = []
+    for toks in chunk_tokens:
+        counts = Counter(toks)
+        score = 0.0
+        for t in query_tokens:
+            f = counts[t]
+            # skipping absent words also avoids dividing by avgdl when no chunk has any token
+            if f:
+                idf = math.log(1 + (total - df[t] + 0.5) / (df[t] + 0.5))
+                score += idf * f * (K1 + 1) / (f + K1 * (1 - B + B * len(toks) / avgdl))
+        scores.append(score)
+    return scores
 
 
 def cosine_scores(query_tokens: List[str], chunk_tokens: List[List[str]]) -> List[float]:
