@@ -1,3 +1,4 @@
+"""Tests for src/solution.py, from cutting the text to the exact lines it prints for each file in tests/cases."""
 import math
 import subprocess
 import sys
