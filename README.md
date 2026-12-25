@@ -17,7 +17,7 @@
 
 ![One search worked out in five steps, which are cut, match, rank, merge and answer](assets/search.gif)
 
-BM25 is a keyword score that counts rare words more, so it likes d2 for "billing". Cosine similarity measures how much a piece and the search overlap, so it likes the short piece in d1. Adding up their places settles it.
+BM25 is a keyword score that counts rare words more, so it likes d2 for "billing". Cosine similarity measures how much a piece and the search overlap, so it likes short pieces, and the first of those is in d1. Adding up their places settles it.
 
 ## Quick start
 
@@ -34,7 +34,7 @@ The input holds three short help articles and four searches. Each search prints 
 | `d1,d3` | The documents found, best first |
 | `0.5000` | Recall, so half of the right documents were found |
 | `NONE` | No document has any of the words |
-| `ERROR` | The search asked for zero results |
+| `ERROR` | The search asked for fewer than one result |
 
 ## Why two scores
 
@@ -57,4 +57,4 @@ pytest
 
 `tests/cases` holds inputs with their exact expected output. `tests/test_solution.py` checks each function, including a BM25 score worked out by hand.
 
-`reports/worked-example.txt` lists both scores for every piece of the example. Those are the numbers in the customer note at the end of `src/solution.py`.
+`reports/test-run.txt` is the last full test run. `reports/worked-example.txt` lists both scores behind the search "password reset", which are the numbers in the customer note at the end of `src/solution.py`.
