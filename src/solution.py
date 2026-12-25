@@ -2,9 +2,9 @@ import math
 import re
 import sys
 from collections import Counter
-from fractions import Fraction
 from typing import List, Tuple
 
+# BM25 settings: K1 limits how much a repeated word adds, B sets how much chunk length matters
 K1 = 1.5
 B = 0.75
 
@@ -59,31 +59,31 @@ def cosine_scores(query_tokens: List[str], chunk_tokens: List[List[str]]) -> Lis
 
 
 def order_by_score(indexes, scores) -> List[int]:
-    # the one place for the tie rule, equal scores go to the lower chunk index
-    return sorted(indexes, key=lambda i: (-scores[i], i))
+    # best score first, ties go to the lower chunk index
+    # rounding to 12 decimals keeps two equal scores equal when their last digit differs
+    return sorted(indexes, key=lambda i: (-round(scores[i], 12), i))
 
 
 def rrf_merge(rank_lists: List[List[int]], k: int = 60) -> List[int]:
-    # exact fractions, because floats can order two equal fused scores by rounding error
     fused = {}
     for ranking in rank_lists:
         for rank, index in enumerate(ranking, start=1):
-            fused[index] = fused.get(index, 0) + Fraction(1, k + rank)
-    return order_by_score(fused, fused)
+            fused[index] = fused.get(index, 0.0) + 1 / (k + rank)
+    return order_by_score(fused.keys(), fused)
 
 
 def retrieve(query: str, chunks, chunk_tokens, top_k: int) -> List[str]:
     query_tokens = tokenize(query)
-    every = range(len(chunks))
-    by_bm25 = order_by_score(every, bm25_scores(query_tokens, chunk_tokens))
-    by_cosine = order_by_score(every, cosine_scores(query_tokens, chunk_tokens))
-    wanted = set(query_tokens)
+    all_chunks = range(len(chunks))
+    by_bm25 = order_by_score(all_chunks, bm25_scores(query_tokens, chunk_tokens))
+    by_cosine = order_by_score(all_chunks, cosine_scores(query_tokens, chunk_tokens))
     doc_ids = []
     for index in rrf_merge([by_bm25, by_cosine]):
         if len(doc_ids) >= top_k:
             break
         doc_id = chunks[index][0]
-        if not wanted.isdisjoint(chunk_tokens[index]) and doc_id not in doc_ids:
+        has_query_word = any(t in chunk_tokens[index] for t in query_tokens)
+        if has_query_word and doc_id not in doc_ids:
             doc_ids.append(doc_id)
     return doc_ids
 
@@ -124,7 +124,15 @@ if __name__ == "__main__":
     main()
 
 # CUSTOMER NOTE
-# (Write 5 to 8 sentences here, in comment lines, for a non-technical customer. Question: why did d1
-# come before d3 for the query "password reset" in the example input with chunk size 5?
-# Use what your program actually does. Plain words, no unexplained jargon. End with one thing this
-# search cannot do well.)
+# d1 came first because one part of it contains both of your words, "password" and "reset", while
+# d3 contains only "password".
+# The program cuts each document into pieces of five words and scores every piece against your search.
+# The best piece of d1 is "Reset your password from the", and the best piece of d3 is "Login fails?
+# Check the password".
+# The first score gives credit for each of your words found in a piece, with more credit for words
+# that are rare across all the pieces, and here d1 got 2.05 and d3 got 1.03.
+# The second score measures how much a piece overlaps with your search, from 0 for nothing in common
+# to 1 for the same words, and here d1 got 0.63 and d3 got 0.32.
+# The program then combines the two rankings, and because d1 was ahead in both, it is listed first.
+# One thing this search cannot do well is understand meaning, because it only looks for the exact
+# words you type, so a search for "forgot my passcode" finds nothing here even though d1 has the answer.

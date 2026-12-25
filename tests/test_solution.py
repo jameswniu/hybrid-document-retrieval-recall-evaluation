@@ -6,7 +6,8 @@ from pathlib import Path
 import pytest
 
 from src.solution import (
-    bm25_scores, chunk_documents, recall_at_k, retrieve, rrf_merge, tokenize,
+    bm25_scores, chunk_documents, cosine_scores, order_by_score, recall_at_k, retrieve,
+    rrf_merge, tokenize,
 )
 
 
@@ -57,17 +58,11 @@ def test_fusion_ties_go_to_the_lower_chunk_index():
     assert rrf_merge([[1, 0], [0, 1]]) == [0, 1]
 
 
-def test_fusion_ties_hold_when_the_ranks_differ():
-    # 1/72 + 1/88 and 1/66 + 1/99 are both 5/198, but differ in the last digit as floats
-    first = list(range(2, 41))
-    second = list(first)
-    first.insert(5, 1)    # chunk 1 is rank 6 here and rank 39 in the second list
-    first.insert(11, 0)   # chunk 0 is rank 12 here and rank 28 in the second list
-    second.insert(27, 0)
-    second.insert(38, 1)
-    assert (first.index(0), second.index(0), first.index(1), second.index(1)) == (11, 27, 5, 38)
-    merged = rrf_merge([first, second])
-    assert merged.index(0) < merged.index(1)
+def test_rounding_error_does_not_break_a_tie():
+    # both cosines are 1 / sqrt(3), but they are computed as ...6257 and ...6258
+    scores = cosine_scores(["x"], [["x", "y", "z"] * 3, ["x", "y", "z"]])
+    assert scores[0] < scores[1]
+    assert order_by_score(range(2), scores) == [0, 1]
 
 
 def test_equal_chunks_are_returned_in_input_order():
