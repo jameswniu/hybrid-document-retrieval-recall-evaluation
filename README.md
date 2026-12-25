@@ -41,3 +41,5 @@ pytest
 ```
 
 `tests/cases` holds inputs with their exact expected output. `tests/test_solution.py` checks each function, including a BM25 score worked out by hand.
+
+`reports/worked-example.txt` lists both scores for every piece of the example. Those are the numbers in the customer note at the end of `src/solution.py`.
