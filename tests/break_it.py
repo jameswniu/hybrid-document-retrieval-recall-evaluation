@@ -62,6 +62,8 @@ def main() -> None:
         caught += failed > 0
         print(f"{failed:>2} of {total}         {rule}")
     print(f"\n{caught} of {len(RULES)} rules are protected by at least one test.")
+    if caught < len(RULES):
+        sys.exit("a rule that shows 0 above has no test")
 
 
 if __name__ == "__main__":
