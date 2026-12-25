@@ -2,6 +2,7 @@ import math
 import re
 import sys
 from collections import Counter
+from fractions import Fraction
 from typing import List, Tuple
 
 K1 = 1.5
@@ -57,23 +58,39 @@ def cosine_scores(query_tokens: List[str], chunk_tokens: List[List[str]]) -> Lis
     return out
 
 
+def order_by_score(indexes, scores) -> List[int]:
+    # the one place for the tie rule, equal scores go to the lower chunk index
+    return sorted(indexes, key=lambda i: (-scores[i], i))
+
+
 def rrf_merge(rank_lists: List[List[int]], k: int = 60) -> List[int]:
-    # TODO: reciprocal rank fusion. Each list holds chunk indexes, best first.
-    # fused score = sum over lists of 1 / (k + rank), rank starting at 1.
-    # Return chunk indexes by fused score descending; ties -> lower chunk index first.
-    raise NotImplementedError
+    # exact fractions, because floats can order two equal fused scores by rounding error
+    fused = {}
+    for ranking in rank_lists:
+        for rank, index in enumerate(ranking, start=1):
+            fused[index] = fused.get(index, 0) + Fraction(1, k + rank)
+    return order_by_score(fused, fused)
 
 
 def retrieve(query: str, chunks, chunk_tokens, top_k: int) -> List[str]:
-    # TODO: rank all chunks by BM25 and by cosine (ties -> lower chunk index first),
-    # fuse with rrf_merge, skip chunks that contain no query token,
-    # return up to top_k UNIQUE doc ids in fused order.
-    raise NotImplementedError
+    query_tokens = tokenize(query)
+    every = range(len(chunks))
+    by_bm25 = order_by_score(every, bm25_scores(query_tokens, chunk_tokens))
+    by_cosine = order_by_score(every, cosine_scores(query_tokens, chunk_tokens))
+    wanted = set(query_tokens)
+    doc_ids = []
+    for index in rrf_merge([by_bm25, by_cosine]):
+        if len(doc_ids) >= top_k:
+            break
+        doc_id = chunks[index][0]
+        if not wanted.isdisjoint(chunk_tokens[index]) and doc_id not in doc_ids:
+            doc_ids.append(doc_id)
+    return doc_ids
 
 
 def recall_at_k(ranked_doc_ids: List[str], relevant: List[str], k: int) -> float:
-    # TODO: (relevant ids found in the result) / (number of relevant ids)
-    raise NotImplementedError
+    top = ranked_doc_ids[:k]
+    return sum(1 for doc_id in relevant if doc_id in top) / len(relevant)
 
 
 def main() -> None:
