@@ -23,7 +23,7 @@ ERROR: k must be positive
 
 1. Cut each document into pieces of a fixed number of words.
 2. Give every piece two scores for the query. BM25 is a keyword score that counts rare words more. Cosine similarity measures how much the words of the piece and the query overlap.
-3. Rank the pieces by each score, then merge the two rankings. This is reciprocal rank fusion, where a piece earns 1 / (60 + its place) from each ranking.
+3. Rank the pieces by each score, then merge the two rankings. This is reciprocal rank fusion, where a piece earns more points the higher it places in each ranking.
 4. Walk down the merged list, skip pieces with none of the query's words, and keep each document once until there are k of them.
 5. If the query came with the right answers, print recall at k, the share of them that were found.
 
@@ -36,9 +36,8 @@ ERROR: k must be positive
 ## Tests
 
 ```bash
-python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
-.venv/bin/pytest
+pip install -r requirements.txt
+pytest
 ```
 
 `tests/cases` holds inputs with their exact expected output. `tests/test_solution.py` checks each function, including a BM25 score worked out by hand.
