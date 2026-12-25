@@ -1,0 +1,14 @@
+All 22 tests pass on the program as it is. Then one rule is taken out at a time.
+
+Tests that fail  Rule taken out
+ 1 of 22         Rare words count more
+ 2 of 22         Long pieces count less
+ 1 of 22         Places start at 1
+ 6 of 22         Ties go to the earlier piece
+ 1 of 22         Tiny rounding errors are ignored
+ 6 of 22         Pieces with no match are skipped
+ 3 of 22         Each document is listed once
+ 1 of 22         Recall stops at the first k
+ 2 of 22         Asking for less than 1 result is an error
+
+9 of 9 rules are protected by at least one test.
