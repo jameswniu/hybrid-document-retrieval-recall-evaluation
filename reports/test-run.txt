@@ -1,27 +1,26 @@
 Output of: pytest -v
 
-collecting ... collected 21 items
-
+collecting ... collected 22 items
 tests/test_solution.py::test_tokenize_lowercases_and_splits_on_everything_else PASSED [  4%]
 tests/test_solution.py::test_chunks_keep_doc_id_and_global_order PASSED  [  9%]
-tests/test_solution.py::test_bm25_matches_hand_calculation PASSED        [ 14%]
-tests/test_solution.py::test_bm25_counts_a_repeated_query_word_twice PASSED [ 19%]
-tests/test_solution.py::test_bm25_scores_zero_without_a_query_word PASSED [ 23%]
-tests/test_solution.py::test_fusion_adds_reciprocal_ranks PASSED         [ 28%]
-tests/test_solution.py::test_fusion_ties_go_to_the_lower_chunk_index PASSED [ 33%]
-tests/test_solution.py::test_rounding_error_does_not_break_a_tie PASSED  [ 38%]
-tests/test_solution.py::test_equal_chunks_are_returned_in_input_order PASSED [ 42%]
-tests/test_solution.py::test_a_document_never_appears_twice_and_may_give_fewer_than_k PASSED [ 47%]
-tests/test_solution.py::test_chunks_without_a_query_word_are_skipped PASSED [ 52%]
-tests/test_solution.py::test_top_k_limits_the_result PASSED              [ 57%]
-tests/test_solution.py::test_recall_counts_relevant_ids_in_the_first_k PASSED [ 61%]
-tests/test_solution.py::test_program_output_matches_case[bad-chunk-size] PASSED [ 66%]
-tests/test_solution.py::test_program_output_matches_case[empty-document] PASSED [ 71%]
-tests/test_solution.py::test_program_output_matches_case[empty-third-field] PASSED [ 76%]
-tests/test_solution.py::test_program_output_matches_case[none-and-recall] PASSED [ 80%]
-tests/test_solution.py::test_program_output_matches_case[pipe-in-text] PASSED [ 85%]
+tests/test_solution.py::test_bm25_matches_hand_calculation PASSED        [ 13%]
+tests/test_solution.py::test_bm25_counts_a_repeated_query_word_twice PASSED [ 18%]
+tests/test_solution.py::test_bm25_scores_zero_without_a_query_word PASSED [ 22%]
+tests/test_solution.py::test_fusion_adds_reciprocal_ranks PASSED         [ 27%]
+tests/test_solution.py::test_fusion_ties_go_to_the_lower_chunk_index PASSED [ 31%]
+tests/test_solution.py::test_fusion_counts_places_from_one PASSED        [ 36%]
+tests/test_solution.py::test_rounding_error_does_not_break_a_tie PASSED  [ 40%]
+tests/test_solution.py::test_equal_chunks_are_returned_in_input_order PASSED [ 45%]
+tests/test_solution.py::test_a_document_never_appears_twice_and_may_give_fewer_than_k PASSED [ 50%]
+tests/test_solution.py::test_chunks_without_a_query_word_are_skipped PASSED [ 54%]
+tests/test_solution.py::test_top_k_limits_the_result PASSED              [ 59%]
+tests/test_solution.py::test_recall_counts_relevant_ids_in_the_first_k PASSED [ 63%]
+tests/test_solution.py::test_program_output_matches_case[bad-chunk-size] PASSED [ 68%]
+tests/test_solution.py::test_program_output_matches_case[empty-document] PASSED [ 72%]
+tests/test_solution.py::test_program_output_matches_case[empty-third-field] PASSED [ 77%]
+tests/test_solution.py::test_program_output_matches_case[none-and-recall] PASSED [ 81%]
+tests/test_solution.py::test_program_output_matches_case[pipe-in-text] PASSED [ 86%]
 tests/test_solution.py::test_program_output_matches_case[spaces-around-ids] PASSED [ 90%]
 tests/test_solution.py::test_program_output_matches_case[unique-ids] PASSED [ 95%]
 tests/test_solution.py::test_program_output_matches_case[worked-example] PASSED [100%]
-
-============================== 21 passed in 0.61s ==============================
+============================== 22 passed in 0.56s ==============================

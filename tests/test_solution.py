@@ -58,6 +58,15 @@ def test_fusion_ties_go_to_the_lower_chunk_index():
     assert rrf_merge([[1, 0], [0, 1]]) == [0, 1]
 
 
+def test_fusion_counts_places_from_one():
+    # chunk 0 is 2nd and 14th, chunk 1 is 6th and 9th, and counting places from 0 would swap them
+    others = list(range(2, 14))
+    first = others[:1] + [0] + others[1:4] + [1] + others[4:]
+    second = others[:8] + [1] + others[8:] + [0]
+    order = rrf_merge([first, second])
+    assert order.index(1) < order.index(0)
+
+
 def test_rounding_error_does_not_break_a_tie():
     # both cosines are 1 / sqrt(3), but they are computed as ...6257 and ...6258
     scores = cosine_scores(["x"], [["x", "y", "z"] * 3, ["x", "y", "z"]])
